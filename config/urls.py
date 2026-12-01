@@ -23,6 +23,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     # end admin
 
+    path('accounts/', include('accounts.urls')),
+
     # dashboard
     path("", include("dashboard.urls")),
     # end dashboard

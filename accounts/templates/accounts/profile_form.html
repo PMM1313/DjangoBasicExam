@@ -1,0 +1,20 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Profile | Workshop{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>My Profile</h1>
+
+    <p>Username: {{ request.user.username }}</p>
+    <p>Email: {{ request.user.email }}</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">Save Profile</button>
+    </form>
+</div>
+{% endblock %}

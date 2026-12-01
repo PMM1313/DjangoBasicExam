@@ -1,0 +1,23 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Register | Workshop{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Create an Account</h1>
+    <p>Register to access the workshop management system.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">Register</button>
+    </form>
+
+    <p>
+        Already have an account?
+        <a href="{% url 'accounts:login' %}">Log in</a>
+    </p>
+</div>
+{% endblock %}
