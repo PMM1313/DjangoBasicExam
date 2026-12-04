@@ -203,6 +203,7 @@ The application supports both public and private sections.
 
 ### Initial Administrator Setup
 
+You can do this later, but keep in mind that usergroups can be changed only in the admin panel.
 A superuser must be created manually after applying the database migrations.
 
 Run the following command:
