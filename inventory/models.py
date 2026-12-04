@@ -162,3 +162,29 @@ class StockMovement(models.Model):
             return super().delete(*args, **kwargs)
 
 
+
+### ASYNC TASK  NOTIFICATION #########
+
+class LowStockNotification(models.Model):
+
+    equipment = models.ForeignKey(
+        Equipment,
+        on_delete=models.CASCADE,
+        related_name="low_stock_notifications",
+    )
+
+    message = models.CharField(max_length=255)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    is_read = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Low stock notification"
+        verbose_name_plural = "Low stock notifications"
+
+    def __str__(self):
+        return f"Low stock: {self.equipment.name}"
+
+### END ################

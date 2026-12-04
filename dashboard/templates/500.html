@@ -1,0 +1,15 @@
+
+{% extends "base.html" %}
+
+{% block title %}Server Error | Workshop{% endblock %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <h1>500 - Server Error</h1>
+    <p>Something went wrong on our side.</p>
+    <p>Please try again later.</p>
+    <a href="{% url 'dashboard:home' %}" class="btn btn-primary">
+        Return to Dashboard
+    </a>
+</div>
+{% endblock %}

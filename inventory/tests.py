@@ -9,7 +9,8 @@ from django.test import TestCase
 from django.contrib.auth.models import Group, Permission, User
 from rest_framework import status
 from rest_framework.test import APITestCase
-
+from .models import LowStockNotification
+from .tasks import check_low_stock
 from django.urls import reverse
 from .models import Category, Equipment, StockMovement
 
@@ -257,3 +258,59 @@ class EquipmentAPITests(APITestCase):
         self.assertIn("is_low_stock", equipment_data)
 
 ######### END API TESTS #############
+
+
+######## ASYNC CELERY JOB TEST ##########
+
+
+class LowStockNotificationTests(TestCase):
+    def setUp(self):
+        self.category = Category.objects.create(name="Notification Tools")
+
+        self.equipment = Equipment.objects.create(
+            name="Low Stock Hammer",
+            serial_number="LOW-001",
+            category=self.category,
+            quantity=1,
+            minimum_stock=5,
+            unit_price=Decimal("10.00"),
+        )
+
+    def test_task_creates_notification_for_low_stock(self):
+        created_count = check_low_stock()
+
+        self.assertEqual(created_count, 1)
+        self.assertEqual(
+            LowStockNotification.objects.filter(
+                equipment=self.equipment,
+                is_read=False,
+            ).count(),
+            1,
+        )
+
+    def test_task_does_not_create_duplicate_unread_notifications(self):
+        check_low_stock()
+        created_count = check_low_stock()
+
+        self.assertEqual(created_count, 0)
+        self.assertEqual(
+            LowStockNotification.objects.filter(
+                equipment=self.equipment,
+                is_read=False,
+            ).count(),
+            1,
+        )
+
+    def test_task_does_not_notify_when_stock_is_sufficient(self):
+        self.equipment.quantity = 10
+        self.equipment.save()
+
+        created_count = check_low_stock()
+
+        self.assertEqual(created_count, 0)
+        self.assertEqual(
+            LowStockNotification.objects.count(),
+            0,
+        )
+
+######## END #############################

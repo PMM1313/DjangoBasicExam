@@ -23,3 +23,11 @@ staticfiles/
 .coverage
 htmlcov/
 .pytest_cache/
+
+
+# MORE THINGS #
+# Environment variables and secrets
+!.env.example
+
+# Django
+*.log

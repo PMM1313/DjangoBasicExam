@@ -2,7 +2,8 @@ from rest_framework.generics import ListAPIView
 from rest_framework.permissions import IsAuthenticated
 
 from .permissions import EquipmentViewPermissions
-
+from django.db import transaction
+from .tasks import check_low_stock
 from .serializers import EquipmentSerializer
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
@@ -242,6 +243,7 @@ class StockMovementCreateView(
     def form_valid(self, form):
         try:
             response = super().form_valid(form)
+            transaction.on_commit(lambda: check_low_stock.delay())
             messages.success(
                 self.request,
                 'Stock movement recorded successfully.'
