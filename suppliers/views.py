@@ -1,74 +1,93 @@
-from django.shortcuts import render
 
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.db.models import Count
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect
+from django.urls import reverse_lazy
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 
 from .forms import SupplierForm
 from .models import Supplier
 
 
-def index(request):
+class SupplierListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView
+):
+    model = Supplier
+    template_name = 'suppliers/index.html'
+    context_object_name = 'suppliers'
+    permission_required = 'suppliers.view_supplier'
 
-    suppliers = Supplier.objects.annotate(equipment_count=Count("equipment", distinct=True))
-
-    return render(request, "suppliers/index.html", {"suppliers": suppliers})
-
-
-def supplier_create(request):
-
-    if request.method == "POST":
-
-        form = SupplierForm(request.POST)
-
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Supplier added successfully.")
-            return redirect("suppliers:index")
-    else:
-
-        form = SupplierForm()
-
-    return render(request, "suppliers/supplier_form.html", {"form": form, "page_title": "Add Supplier"})
+    def get_queryset(self):
+        return Supplier.objects.annotate(
+            equipment_count=Count('equipment', distinct=True)
+        )
 
 
-def supplier_update(request, pk):
+class SupplierCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView
+):
+    model = Supplier
+    form_class = SupplierForm
+    template_name = 'suppliers/supplier_form.html'
+    permission_required = 'suppliers.add_supplier'
+    success_url = reverse_lazy('suppliers:index')
 
-    supplier = get_object_or_404(Supplier, pk=pk)
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Add Supplier'
+        return context
 
-    if request.method == "POST":
-
-        form = SupplierForm(request.POST, instance=supplier)
-
-        if form.is_valid():
-
-            form.save()
-            messages.success(request, "Supplier updated successfully.")
-            return redirect("suppliers:index")
-    else:
-
-        form = SupplierForm(instance=supplier)
-
-    return render(request,"suppliers/supplier_form.html", {"form": form, "page_title": "Edit Supplier", "supplier": supplier})
+    def form_valid(self, form):
+        messages.success(self.request, 'Supplier added successfully.')
+        return super().form_valid(form)
 
 
-def supplier_delete(request, pk):
-    supplier = get_object_or_404(Supplier, pk=pk)
+class SupplierUpdateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UpdateView
+):
+    model = Supplier
+    form_class = SupplierForm
+    template_name = 'suppliers/supplier_form.html'
+    permission_required = 'suppliers.change_supplier'
+    success_url = reverse_lazy('suppliers:index')
 
-    if request.method == "POST":
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = 'Edit Supplier'
+        return context
 
-        # Many to many relation. manual check for deleting
+    def form_valid(self, form):
+        messages.success(self.request, 'Supplier updated successfully.')
+        return super().form_valid(form)
+
+
+class SupplierDeleteView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DeleteView
+):
+    model = Supplier
+    template_name = 'suppliers/supplier_confirm_delete.html'
+    permission_required = 'suppliers.delete_supplier'
+    success_url = reverse_lazy('suppliers:index')
+
+    def form_valid(self, form):
+        supplier = self.object
 
         if supplier.equipment.exists():
             messages.error(
-                request,
-                "Supplier cannot be deleted because it is assigned to equipment."
-                "Remove the supplier from that equipment first.",
+                self.request,
+                'Supplier cannot be deleted because it is assigned to equipment. '
+                'Remove the supplier from that equipment first.',
             )
-        else:
-            supplier.delete()
-            messages.success(request, "Supplier deleted successfully.")
+            return redirect(self.success_url)
 
-        return redirect("suppliers:index")
-
-    return render(request, "suppliers/supplier_confirm_delete.html", {"supplier": supplier})
+        messages.success(self.request, 'Supplier deleted successfully.')
+        return super().form_valid(form)

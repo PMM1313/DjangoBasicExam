@@ -1,11 +1,18 @@
-from django.urls import path
-from . import views
 
-app_name = "suppliers"
+from django.urls import path
+
+from .views import (
+    SupplierListView,
+    SupplierCreateView,
+    SupplierUpdateView,
+    SupplierDeleteView,
+)
+
+app_name = 'suppliers'
 
 urlpatterns = [
-    path("", views.index, name="index"),
-    path("add/", views.supplier_create, name="supplier_create"),
-    path("<int:pk>/edit/", views.supplier_update, name="supplier_update"),
-    path("<int:pk>/delete/", views.supplier_delete, name="supplier_delete"),
+    path('', SupplierListView.as_view(), name='index'),
+    path('add/', SupplierCreateView.as_view(), name='supplier_create'),
+    path('<int:pk>/edit/', SupplierUpdateView.as_view(), name='supplier_update'),
+    path('<int:pk>/delete/', SupplierDeleteView.as_view(), name='supplier_delete'),
 ]

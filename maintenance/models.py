@@ -1,5 +1,5 @@
 from django.db import models
-
+from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.utils import timezone
 
@@ -13,6 +13,13 @@ class RepairRecord(models.Model):
 
     equipment = models.ForeignKey(
         "inventory.Equipment", on_delete=models.PROTECT, related_name="repairs")
+
+    assigned_technicians = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        related_name="assigned_repairs",
+        verbose_name="Assigned technicians",
+    )
 
     problem_description = models.TextField()
     repair_notes = models.TextField(blank=True)

@@ -1,77 +1,90 @@
 
 from django.contrib import messages
-from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.urls import reverse_lazy
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 
 from .forms import RepairRecordForm
 from .models import RepairRecord
 
 
-def index(request):
-    repairs = RepairRecord.objects.select_related("equipment")
+class RepairListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    ListView,
+):
+    model = RepairRecord
+    template_name = "maintenance/index.html"
+    context_object_name = "repairs"
+    permission_required = "maintenance.view_repairrecord"
 
-    return render(
-        request,
-        "maintenance/index.html",
-        {"repairs": repairs},
-    )
-
-
-def repair_create(request):
-    if request.method == "POST":
-        form = RepairRecordForm(request.POST)
-
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Repair record created successfully.")
-            return redirect("maintenance:index")
-    else:
-        form = RepairRecordForm()
-
-    return render(
-        request,
-        "maintenance/repair_form.html",
-        {
-            "form": form,
-            "page_title": "Report Equipment Problem",
-        },
-    )
+    def get_queryset(self):
+        return RepairRecord.objects.select_related("equipment")
 
 
-def repair_update(request, pk):
-    repair = get_object_or_404(RepairRecord, pk=pk)
+class RepairCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    CreateView,
+):
+    model = RepairRecord
+    form_class = RepairRecordForm
+    template_name = "maintenance/repair_form.html"
+    permission_required = "maintenance.add_repairrecord"
+    success_url = reverse_lazy("maintenance:index")
 
-    if request.method == "POST":
-        form = RepairRecordForm(request.POST, instance=repair)
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "Report Equipment Problem"
+        return context
 
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Repair record updated successfully.")
-            return redirect("maintenance:index")
-    else:
-        form = RepairRecordForm(instance=repair)
-
-    return render(
-        request,
-        "maintenance/repair_form.html",
-        {
-            "form": form,
-            "page_title": "Edit Repair Record",
-            "repair": repair,
-        },
-    )
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Repair record created successfully.",
+        )
+        return super().form_valid(form)
 
 
-def repair_delete(request, pk):
-    repair = get_object_or_404(RepairRecord, pk=pk)
+class RepairUpdateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    UpdateView,
+):
+    model = RepairRecord
+    form_class = RepairRecordForm
+    template_name = "maintenance/repair_form.html"
+    permission_required = "maintenance.change_repairrecord"
+    success_url = reverse_lazy("maintenance:index")
+    context_object_name = "repair"
 
-    if request.method == "POST":
-        repair.delete()
-        messages.success(request, "Repair record deleted successfully.")
-        return redirect("maintenance:index")
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "Edit Repair Record"
+        return context
 
-    return render(
-        request,
-        "maintenance/repair_confirm_delete.html",
-        {"repair": repair},
-    )
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Repair record updated successfully.",
+        )
+        return super().form_valid(form)
 
+
+class RepairDeleteView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DeleteView,
+):
+    model = RepairRecord
+    template_name = "maintenance/repair_confirm_delete.html"
+    permission_required = "maintenance.delete_repairrecord"
+    success_url = reverse_lazy("maintenance:index")
+    context_object_name = "repair"
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Repair record deleted successfully.",
+        )
+        return super().form_valid(form)
