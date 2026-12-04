@@ -1,6 +1,6 @@
 
 from django.urls import path
-
+from .views import EquipmentListAPIView
 from .views import (
     EquipmentListView,
     CategoryListView,
@@ -34,4 +34,7 @@ urlpatterns = [
     path('stock-movements/', StockMovementListView.as_view(), name='stock_movements'),
     path('stock-movements/add/', StockMovementCreateView.as_view(), name='stock_movement_create'),
     path('stock-movements/<int:pk>/delete/', StockMovementDeleteView.as_view(), name='stock_movement_delete'),
+
+    # API
+    path("api/equipment/", EquipmentListAPIView.as_view(), name="api_equipment"),
 ]

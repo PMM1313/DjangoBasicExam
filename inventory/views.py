@@ -1,4 +1,9 @@
+from rest_framework.generics import ListAPIView
+from rest_framework.permissions import IsAuthenticated
 
+from .permissions import EquipmentViewPermissions
+
+from .serializers import EquipmentSerializer
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.exceptions import ValidationError
@@ -269,3 +274,21 @@ class StockMovementDeleteView(
         except ValidationError as error:
             messages.error(self.request, error)
             return redirect(self.success_url)
+
+
+########### API #################
+class EquipmentListAPIView(ListAPIView):
+    serializer_class = EquipmentSerializer
+
+    permission_classes = [
+        IsAuthenticated,
+        EquipmentViewPermissions,
+    ]
+
+    queryset = Equipment.objects.select_related(
+        "category"
+    ).prefetch_related(
+        "suppliers"
+    ).all()
+
+############ END API ################

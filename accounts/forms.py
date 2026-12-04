@@ -62,18 +62,33 @@ class RegisterForm(UserCreationForm):
 
 
 class ProfileForm(forms.ModelForm):
+
+    username = forms.CharField(
+        label="Username",
+        disabled=True,
+        required=False,
+    )
+
     class Meta:
         model = Profile
-        fields = ('phone_number', 'position')
+        fields = ("phone_number", "position")
+
         labels = {
-            'phone_number': 'Phone number',
-            'position': 'Job position',
+            "phone_number": "Phone number",
+            "position": "Job position",
         }
+
         widgets = {
-            'phone_number': forms.TextInput(attrs={
-                'placeholder': 'Enter your phone number',
+            "phone_number": forms.TextInput(attrs={
+                "placeholder": "Enter your phone number",
             }),
-            'position': forms.TextInput(attrs={
-                'placeholder': 'e.g. Technician or Manager',
+            "position": forms.TextInput(attrs={
+                "placeholder": "e.g. Technician or Manager",
             }),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.instance and self.instance.pk:
+            self.fields["username"].initial = self.instance.user.username
