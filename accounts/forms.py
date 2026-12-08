@@ -71,19 +71,15 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = Profile
-        fields = ("phone_number", "position")
+        fields = ("phone_number",)
 
         labels = {
             "phone_number": "Phone number",
-            "position": "Job position",
         }
 
         widgets = {
             "phone_number": forms.TextInput(attrs={
                 "placeholder": "Enter your phone number",
-            }),
-            "position": forms.TextInput(attrs={
-                "placeholder": "e.g. Technician or Manager",
             }),
         }
 
