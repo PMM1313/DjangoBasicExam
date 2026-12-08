@@ -1,3 +1,14 @@
+Deployed at : https://workshop-inventory-app.thankfulforest-0e7d67fc.polandcentral.azurecontainerapps.io/
+
+Main Dashboard is visible to all users coming to the site. Functionalities are different for registered users, based on
+assigned role. (Explanation below refer "## Table of Contents")
+
+Super user/pass: admin/admin
+
+This super user is needed for setting roles of REGISTERED users, from the admin panel
+
+Admin panel : https://workshop-inventory-app.thankfulforest-0e7d67fc.polandcentral.azurecontainerapps.io/admin/
+
 # Workshop Inventory & Repair Management App
 
 A Django web application for managing workshop equipment, inventory, suppliers, stock movements, and equipment repairs.
