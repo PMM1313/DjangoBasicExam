@@ -5,6 +5,10 @@ assigned role. (Explanation below refer "## Table of Contents")
 
 Super user/pass: admin/admin
 
+Manager user: Manager/man123456  (can log in admin)
+
+Normal user (Mechanic/Technician): test1/test123456
+
 This super user is needed for setting roles of REGISTERED users, from the admin panel
 
 Admin panel : https://workshop-inventory-app.thankfulforest-0e7d67fc.polandcentral.azurecontainerapps.io/admin/
